@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>التسديد الإلكتروني</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      padding: 0;
+      color: #2e3a59;
+    }
+
+    #introScreen {
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      background: #f9f9f9;
+      z-index: 9999;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .notice-box {
+      background-color: #fcfcfc;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 20px;
+      max-width: 90%;
+      font-size: 16px;
+      line-height: 1.8;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    .notice-icon {
+      font-size: 32px;
+      color: #d73833;
+      margin-bottom: 10px;
+    }
+
+    .notice-box strong {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    #agreeBtn {
+      margin-top: 30px;
+      padding: 12px 30px;
+      font-size: 18px;
+      background-color: #3a5068;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    #agreeBtn:hover {
+      background-color: #2a3e5c;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto 50px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    .logo svg {
+      width: 180px;
+      height: 70px;
+    }
+
+    .logo text {
+      fill: none;
+      stroke: #3a5068;
+      stroke-width: 1.5;
+      font-size: 40px;
+      font-weight: bold;
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: drawLoop 6s ease-in-out infinite;
+    }
+
+    @keyframes drawLoop {
+      0% { stroke-dashoffset: 300; opacity: 0; }
+      10% { opacity: 1; }
+      50% { stroke-dashoffset: 0; opacity: 1; }
+      80% { opacity: 0; }
+      100% { stroke-dashoffset: 300; opacity: 0; }
+    }
+
+    .subtext {
+      text-align: center;
+      color: #5a6b8a;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #3a5068;
+      font-size: 24px;
+      margin-bottom: 25px;
+    }
+
+    .form-section {
+      margin-top: 30px;
+    }
+
+    .form-section label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .form-section input,
+    .form-section select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .payment-options .icons {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .payment-options img {
+      width: 60px;
+      height: auto;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+
+    .notes-wrapper {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #f9fafb;
+      text-align: center;
+      position: relative;
+    }
+
+    .highlight-red {
+      color: #d73833;
+      font-weight: bold;
+    }
+
+    .send-section {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    #sendBtn {
+      padding: 12px 40px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: none;
+      background-color: #3a5068;
+      color: white;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #sendBtn:disabled {
+      background-color: #7a8fa6;
+      cursor: not-allowed;
+    }
+
+    #whatsappBtn {
+      background-color: #25d366;
+      color: white;
+      font-weight: bold;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    #whatsappBtn img {
+      width: 22px;
+      height: 22px;
+    }
+
+    #loadingOverlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.3);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+    }
+
+    .spinner-large {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #3a5068;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    #successMessage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 25px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+      font-size: 22px;
+      font-weight: bold;
+      color: #3a5068;
+      z-index: 11000;
+      display: none;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    @media (max-width: 480px) {
+      .notice-box {
+        font-size: 15px;
+        padding: 15px;
+      }
+
+      #agreeBtn {
+        width: 100%;
+        font-size: 17px;
+      }
+
+      .payment-options .icons {
+        flex-wrap: wrap;
+      }
+
+      .payment-options img {
+        width: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="introScreen">
+    <div class="notice-box">
+      <div class="notice-icon">⚠️</div>
+      <strong>تنويه إلى المقترضين الكرام:</strong>
+      هذه الصفحة <span style="color: red;">ليست صفحة رسمية</span> تابعة لجهة حكومية.<br>
+      نحن وسيط إلكتروني نقوم بتسديد المبالغ عنك إلكترونياً أو مباشرة مقابل أجور بسيطة.<br><br>
+      باستخدامك هذه الخدمة، فإنك توافق على هذا التنويه وتقر بأن الجهة المقدمة هي خدمة وسيطة فقط لتسهيل إجراءات التسديد.
+    </div>
+    <button id="agreeBtn">أوافق وأنتقل إلى الصفحة</button>
+  </div>
+
+  <div id="mainContent" class="container" style="display: none;">
+    <div class="logo">
+      <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+        <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle">أور</text>
+      </svg>
+      <div class="subtext">مكتب أور للخدمات الإلكترونية</div>
+    </div>
+
+    <h1>التسديد الإلكتروني</h1>
+
+    <div class="form-section">
+      <label for="borrowerName">اسم المقترض الثلاثي:</label>
+      <input type="text" id="borrowerName" placeholder="أدخل الاسم الثلاثي" required />
+
+      <label for="phoneNumber">رقم الهاتف:</label>
+      <input type="tel" id="phoneNumber" placeholder="أدخل رقم الهاتف" required />
+
+      <label for="loanNumber">رقم القرض:</label>
+      <input type="number" id="loanNumber" placeholder="أدخل رقم القرض" required />
+
+      <label for="loanAmount">مبلغ القرض (بالدينار):</label>
+      <input type="number" id="loanAmount" placeholder="أدخل مبلغ القرض" required />
+
+      <label for="paymentMethod">طريقة التسديد:</label>
+      <div class="payment-options">
+        <select id="paymentMethod">
+          <option disabled selected>اختر طريقة التسديد</option>
+          <option value="mastercard">عن طريق الماستر كارد</option>
+          <option value="zaincash">عن طريق زين كاش</option>
+        </select>
+        <div class="icons">
+          <img src="https://qi.iq/Assets/ContentPhotos/Photos/master_105804.png" alt="Mastercard" />
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCxjrro1GVW6t-h6yCERBqWC7LzH5uQ42kcQ&s" alt="ZainCash" />
+        </div>
+      </div>
+    </div>
+
+    <div class="notes-wrapper">
+      <p>سيتم إرسال صورة للتسديد على الواتساب.</p>
+      <p>أجور العملية <span class="highlight-red">٥,٠٠٠ دينار عراقي</span>.</p>
+
+      <div class="send-section">
+        <button id="sendBtn">إرسال</button>
+      </div>
+
+      <div class="send-section">
+        <button id="whatsappBtn" type="button">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" />
+          التواصل السريع والمباشر مع المكتب
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay">
+    <div class="spinner-large"></div>
+  </div>
+
+  <div id="successMessage" title="اضغط للإغلاق">
+    تم إرسال البيانات بنجاح
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-analytics.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqzVJ0lZ2b9Xb2Jkf3TygjcGdhk-3U91Q",
+      authDomain: "tsded-alkashef.firebaseapp.com",
+      projectId: "tsded-alkashef",
+      storageBucket: "tsded-alkashef.firebasestorage.app",
+      messagingSenderId: "905897869610",
+      appId: "1:905897869610:web:ec195517bb857462f35e53",
+      measurementId: "G-WMDHC222K5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getFirestore(app);
+
+    const introScreen = document.getElementById('introScreen');
+    const mainContent = document.getElementById('mainContent');
+    const agreeBtn = document.getElementById('agreeBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const successMessage = document.getElementById('successMessage');
+
+    agreeBtn.addEventListener('click', () => {
+      introScreen.style.display = 'none';
+      mainContent.style.display = 'block';
+    });
+
+    whatsappBtn.addEventListener('click', () => {
+      const phoneNumber = "9647806333033";
+      const whatsappUrl = `https://wa.me/${phoneNumber}`;
+      window.open(whatsappUrl, '_blank');
+    });
+
+    sendBtn.addEventListener('click', async () => {
+      const borrowerName = document.getElementById('borrowerName').value.trim();
+      const phoneNumber = document.getElementById('phoneNumber').value.trim();
+      const loanNumber = document.getElementById('loanNumber').value.trim();
+      const loanAmount = document.getElementById('loanAmount').value.trim();
+      const paymentMethod = document.getElementById('paymentMethod').value;
+
+      if (!borrowerName || !phoneNumber || !loanNumber || !loanAmount || !paymentMethod) {
+        alert("يرجى ملء جميع الحقول واختيار طريقة التسديد.");
+        return;
+      }
+
+      try {
+        loadingOverlay.style.display = 'flex';
+        sendBtn.disabled = true;
+
+        await addDoc(collection(db, "payments"), {
+          borrowerName,
+          phoneNumber,
+          loanNumber,
+          loanAmount: Number(loanAmount),
+          paymentMethod,
+          timestamp: new Date()
+        });
+
+        loadingOverlay.style.display = 'none';
+        sendBtn.disabled = false;
+        successMessage.style.display = 'block';
+
+        setTimeout(() => {
+          successMessage.style.display = 'none';
+        }, 3000);
+
+        document.getElementById('borrowerName').value = '';
+        document.getElementById('phoneNumber').value = '';
+        document.getElementById('loanNumber').value = '';
+        document.getElementById('loanAmount').value = '';
+        document.getElementById('paymentMethod').selectedIndex = 0;
+
+      } catch (error) {
+        loadingOverlay.style.display = 'none';
+        sendBtn.disabled = false;
+        alert("حدث خطأ أثناء إرسال البيانات. يرجى المحاولة مرة أخرى.");
+        console.error("Error adding document: ", error);
+      }
+    });
+
+    successMessage.addEventListener('click', () => {
+      successMessage.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
